@@ -47,3 +47,14 @@ ports:
     nota:
     video:
     ativo: sim
+
+  - nome: Watch Dogs
+    repo: itsv1eds/watchdogs-nx
+    link:
+    plataforma: Xbox 360
+    testado: nao
+    firmware:
+    console:
+    nota:
+    video:
+    ativo: sim
