@@ -31,6 +31,14 @@ STATE_FILE = BASE / "state.json"
 
 API = "https://api.github.com"
 ASSINATURA = "\n\n🎮 <b>Switch Na Mão</b> · monitor de ports"
+
+# Aviso que vai em TODAS as mensagens de port. Para mudar o texto, edite aqui.
+# Para desligar, deixe AVISO = ""
+AVISO = (
+    "⚠️ Para jogar, é necessário ter o dump/ROM do seu próprio jogo.\n"
+    "⭐ Membros do canal têm acesso aos tutoriais completos e ainda ajudam o Switch Na Mão: "
+    '<a href="https://www.youtube.com/@switchnamao/membership">seja membro</a>'
+)
 MAX_MENSAGENS_POR_RODADA = 15  # evita flood no grupo
 PAUSA_ENTRE_MENSAGENS = 3.5     # segundos (limite do Telegram em grupos ~20/min)
 
@@ -159,6 +167,8 @@ def montar(titulo: str, port: dict, versao: dict | None, extra: str = "") -> str
     for p in (extra, linha_versao(versao), bloco_selo(port), rodape(port, versao)):
         if p:
             partes.append(p)
+    if AVISO:
+        partes.append("\n" + AVISO)
     return ("\n".join(partes) + ASSINATURA, texto(port.get("capa")))
 
 
