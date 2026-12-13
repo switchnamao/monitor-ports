@@ -1,0 +1,35 @@
+name: descobrir-chat-id.yml
+
+# Uso: coloque o bot no grupo, mande no grupo a mensagem /start@NomeDoSeuBot
+# e depois rode este workflow em Actions > Descobrir ID do grupo > Run workflow.
+# O ID aparece no log (número negativo, ex.: -1001234567890).
+
+on:
+  workflow_dispatch:
+
+jobs:
+  descobrir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Listar grupos que falaram com o bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+          token = os.environ.get("TELEGRAM_BOT_TOKEN")
+          if not token:
+              raise SystemExit("Cadastre primeiro o segredo TELEGRAM_BOT_TOKEN.")
+          with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/getUpdates") as r:
+              dados = json.load(r)
+          chats = {}
+          for u in dados.get("result", []):
+              for campo in ("message", "my_chat_member", "channel_post"):
+                  c = (u.get(campo) or {}).get("chat")
+                  if c:
+                      chats[c["id"]] = c.get("title") or c.get("username") or c.get("first_name")
+          if not chats:
+              print("Nenhuma conversa encontrada. Mande /start@NomeDoSeuBot no grupo e rode de novo.")
+          for cid, nome in chats.items():
+              print(f"{nome}  ->  ID: {cid}")
+          EOF
