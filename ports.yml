@@ -65,3 +65,16 @@ ports:
     video:
     capa: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNGg8NDoVf_ipaH2WmVtCpdVqAzMKe6Wq4HWpGe6o5Zg&s=10
     ativo: sim
+
+    
+  - nome: "Zelda: Ocarina of Time 3D (TriAevum)"
+    repo: JohnUzoka/TriAevum-Switch
+    link:
+    plataforma: 3DS
+    testado: nao
+    firmware:
+    console:
+    nota:
+    video:
+    capa: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvsbuRt60QjXtPjgIXtPDjeYRK04yy292pL8gpQyc-KQ&s=10
+    ativo: sim
