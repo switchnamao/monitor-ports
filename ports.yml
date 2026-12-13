@@ -19,6 +19,10 @@
 #    console    -> onde testou (ex.: Switch V1, Lite, OLED, Switch 2)
 #    nota       -> sua opinião curta (ex.: "Roda liso, precisa da ROM .z64")
 #    video      -> link do seu vídeo/Short sobre o port
+#    capa       -> foto que vai junto no aviso. Dois jeitos:
+#                  a) link direto de uma imagem (termina em .jpg / .png)
+#                  b) suba a imagem na pasta "capas" do repositório e
+#                     escreva aqui: capas/nome-da-imagem.jpg
 #    ativo      -> sim / nao  (nao = para de monitorar sem apagar)
 #
 #  Os dois ports abaixo são EXEMPLOS para o bot começar funcionando.
@@ -35,6 +39,7 @@ ports:
     console:
     nota:
     video:
+    capa:
     ativo: sim
 
   - nome: DevilutionX (Diablo)
@@ -46,6 +51,7 @@ ports:
     console:
     nota:
     video:
+    capa:
     ativo: sim
 
   - nome: Watch Dogs
@@ -57,4 +63,5 @@ ports:
     console:
     nota:
     video:
+    capa:
     ativo: sim

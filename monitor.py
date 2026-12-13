@@ -159,12 +159,34 @@ def montar(titulo: str, port: dict, versao: dict | None, extra: str = "") -> str
     for p in (extra, linha_versao(versao), bloco_selo(port), rodape(port, versao)):
         if p:
             partes.append(p)
-    return "\n".join(partes) + ASSINATURA
+    return ("\n".join(partes) + ASSINATURA, texto(port.get("capa")))
 
 
 # ---------------------------------------------------------------- Telegram
 
-def enviar(mensagens: list[str]) -> int:
+def postar(token: str, metodo: str, dados: dict, arquivo: Path | None = None):
+    """Chama a API do Telegram, tentando de novo se a conexão cair."""
+    for _ in range(4):
+        try:
+            if arquivo:
+                with open(arquivo, "rb") as f:
+                    r = requests.post(f"https://api.telegram.org/bot{token}/{metodo}",
+                                      data=dados, files={"photo": f}, timeout=60)
+            else:
+                r = requests.post(f"https://api.telegram.org/bot{token}/{metodo}",
+                                  json=dados, timeout=30)
+        except requests.RequestException as erro:
+            print(f"[aviso] conexão com o Telegram falhou ({erro}); tentando de novo", file=sys.stderr)
+            time.sleep(10)
+            continue
+        if r.status_code == 429:  # Telegram pediu para esperar
+            time.sleep(r.json().get("parameters", {}).get("retry_after", 30) + 1)
+            continue
+        return r
+    return None
+
+
+def enviar(mensagens: list) -> int:
     """Envia as mensagens e devolve quantas falharam."""
     falhas = 0
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
@@ -175,38 +197,39 @@ def enviar(mensagens: list[str]) -> int:
     if len(mensagens) > MAX_MENSAGENS_POR_RODADA:
         resto = len(mensagens) - (MAX_MENSAGENS_POR_RODADA - 1)
         mensagens = mensagens[: MAX_MENSAGENS_POR_RODADA - 1] + [
-            f"➕ E mais {resto} atualizações de ports nesta rodada." + ASSINATURA
+            (f"➕ E mais {resto} atualizações de ports nesta rodada." + ASSINATURA, "")
         ]
 
-    for i, msg in enumerate(mensagens):
+    for i, item in enumerate(mensagens):
+        msg, capa = item if isinstance(item, tuple) else (item, "")
         if DRY_RUN:
-            print("----- MENSAGEM -----\n" + msg + "\n")
+            print("----- MENSAGEM -----" + (f" [capa: {capa}]" if capa else "") + "\n" + msg + "\n")
             continue
         if i:
             time.sleep(PAUSA_ENTRE_MENSAGENS)
-        corpo = {"chat_id": chat, "text": msg, "parse_mode": "HTML",
-                 "disable_web_page_preview": True}
+        base = {"chat_id": chat, "parse_mode": "HTML"}
         if TOPICO:
-            corpo["message_thread_id"] = int(TOPICO)
+            base["message_thread_id"] = int(TOPICO)
+
         r = None
-        for tentativa in range(4):  # tenta de novo se a conexão cair
-            try:
-                r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
-                                  json=corpo, timeout=30)
-            except requests.RequestException as erro:
-                print(f"[aviso] conexão com o Telegram falhou ({erro}); tentando de novo", file=sys.stderr)
-                time.sleep(10)
-                continue
-            if r.status_code == 429:  # Telegram pediu para esperar
-                time.sleep(r.json().get("parameters", {}).get("retry_after", 30) + 1)
-                continue
-            break
+        if capa and len(msg) <= 1024:  # legenda de foto tem limite de 1024 caracteres
+            local = BASE / capa
+            if capa.startswith("http"):
+                r = postar(token, "sendPhoto", {**base, "photo": capa, "caption": msg})
+            elif local.is_file():
+                r = postar(token, "sendPhoto", {**base, "caption": msg}, arquivo=local)
+            else:
+                print(f"[aviso] capa não encontrada: {capa}", file=sys.stderr)
+            if r is not None and not r.ok:
+                print(f"[aviso] não deu para mandar a capa ({r.text}); mandando só o texto", file=sys.stderr)
+                r = None
         if r is None:
+            r = postar(token, "sendMessage", {**base, "text": msg, "disable_web_page_preview": True})
+
+        if r is None or not r.ok:
             falhas += 1
-            continue
-        if not r.ok:
-            falhas += 1
-            print(f"Erro ao enviar para o Telegram: {r.status_code} {r.text}", file=sys.stderr)
+            print(f"Erro ao enviar para o Telegram: {r.status_code if r else 'sem conexão'} "
+                  f"{r.text if r else ''}", file=sys.stderr)
     return falhas
 
 
