@@ -1,0 +1,14 @@
+{
+  "ports": {
+    "fgsfdsfgs/perfect_dark": {
+      "nome": "Perfect Dark",
+      "assinatura": "ci-dev-build|2026-08-13T05:58:25Z",
+      "testado": false
+    },
+    "diasurgical/devilutionx": {
+      "nome": "DevilutionX (Diablo)",
+      "assinatura": "1.5.5|2026-08-15T23:41:45Z",
+      "testado": false
+    }
+  }
+}
