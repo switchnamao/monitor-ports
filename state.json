@@ -14,6 +14,11 @@
       "nome": "Watch Dogs",
       "assinatura": "|2026-12-13T14:28:04Z",
       "testado": false
+    },
+    "johnuzoka/triaevum-switch": {
+      "nome": "Zelda: Ocarina of Time 3D (TriAevum)",
+      "assinatura": "v0.3.4|2026-12-11T18:39:17Z",
+      "testado": false
     }
   }
 }
