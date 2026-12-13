@@ -1,0 +1,47 @@
+name: Monitor de ports
+
+on:
+  schedule:
+    - cron: "17 * * * *"        # de hora em hora (minuto 17)
+  push:
+    paths:
+      - ports.yml               # editou a lista? roda na hora
+  workflow_dispatch:            # botão "Run workflow" para rodar manualmente
+
+permissions:
+  contents: write               # para salvar o state.json
+
+concurrency:
+  group: monitor-ports
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install pyyaml requests
+
+      - name: Checar ports e avisar no Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python monitor.py
+
+      - name: Salvar estado
+        run: |
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git config user.name "monitor-ports"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add state.json
+            git commit -m "Atualiza estado do monitor"
+            git pull --rebase
+            git push
+          fi
