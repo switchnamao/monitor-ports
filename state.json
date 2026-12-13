@@ -19,6 +19,11 @@
       "nome": "Zelda: Ocarina of Time 3D (TriAevum)",
       "assinatura": "v0.3.4|2026-12-11T18:39:17Z",
       "testado": false
+    },
+    "mamesj/fulldex": {
+      "nome": "Pokémon Omega Ruby / Alpha Sapphire (FullDex)",
+      "assinatura": "v1.9.1|2026-12-09T22:55:03Z",
+      "testado": false
     }
   }
 }
