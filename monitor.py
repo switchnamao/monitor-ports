@@ -9,6 +9,7 @@ Lê ports.yml, consulta as releases no GitHub e avisa no Telegram quando:
 Variáveis de ambiente:
   TELEGRAM_BOT_TOKEN  token do bot (segredo do GitHub)
   TELEGRAM_CHAT_ID    id do grupo (segredo do GitHub)
+  TELEGRAM_TOPIC_ID   tópico do grupo onde postar (padrão: 40167, Central de Ports)
   GITHUB_TOKEN        token automático do GitHub Actions (aumenta o limite da API)
   DRY_RUN=1           só mostra as mensagens no log, não envia
 """
@@ -34,6 +35,8 @@ MAX_MENSAGENS_POR_RODADA = 15  # evita flood no grupo
 PAUSA_ENTRE_MENSAGENS = 3.5     # segundos (limite do Telegram em grupos ~20/min)
 
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
+# Tópico "Central de Ports" do grupo (link t.me/switchnamao/40167/...).
+TOPICO = os.environ.get("TELEGRAM_TOPIC_ID") or "40167"
 SESSION = requests.Session()
 SESSION.headers["Accept"] = "application/vnd.github+json"
 if os.environ.get("GITHUB_TOKEN"):
@@ -181,17 +184,26 @@ def enviar(mensagens: list[str]) -> int:
             continue
         if i:
             time.sleep(PAUSA_ENTRE_MENSAGENS)
-        r = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat, "text": msg, "parse_mode": "HTML",
-                  "disable_web_page_preview": True},
-            timeout=30,
-        )
-        if r.status_code == 429:  # Telegram pediu para esperar
-            espera = r.json().get("parameters", {}).get("retry_after", 30)
-            time.sleep(espera + 1)
-            r = requests.post(r.request.url, data=r.request.body,
-                              headers={"Content-Type": "application/json"}, timeout=30)
+        corpo = {"chat_id": chat, "text": msg, "parse_mode": "HTML",
+                 "disable_web_page_preview": True}
+        if TOPICO:
+            corpo["message_thread_id"] = int(TOPICO)
+        r = None
+        for tentativa in range(4):  # tenta de novo se a conexão cair
+            try:
+                r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                                  json=corpo, timeout=30)
+            except requests.RequestException as erro:
+                print(f"[aviso] conexão com o Telegram falhou ({erro}); tentando de novo", file=sys.stderr)
+                time.sleep(10)
+                continue
+            if r.status_code == 429:  # Telegram pediu para esperar
+                time.sleep(r.json().get("parameters", {}).get("retry_after", 30) + 1)
+                continue
+            break
+        if r is None:
+            falhas += 1
+            continue
         if not r.ok:
             falhas += 1
             print(f"Erro ao enviar para o Telegram: {r.status_code} {r.text}", file=sys.stderr)
@@ -247,8 +259,10 @@ def main() -> None:
         }
 
     if primeira_vez:
-        print(f"Primeira execução: {len(vistos)} ports registrados, nenhuma mensagem enviada.")
-    falhas = 0
+        print(f"Primeira execução: {len(vistos)} ports registrados.")
+        falhas = enviar([f"🤖 <b>Monitor de ports ligado!</b>\nAcompanhando {len(vistos)} ports. "
+                         "Versões novas e ports testados por mim vão aparecer aqui." + ASSINATURA])
+    falhas = 0 if not primeira_vez else falhas
     if not primeira_vez:
         if mensagens:
             falhas = enviar(mensagens)
