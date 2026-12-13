@@ -1,0 +1,49 @@
+# =====================================================================
+#  LISTA DE PORTS MONITORADOS — Switch Na Mão
+# =====================================================================
+#  Para ADICIONAR um port: copie um bloco inteiro (do "- nome:" até o
+#  fim dele), cole no final da lista e troque os dados.
+#  Para REMOVER: apague o bloco.
+#  Para dar o SELO: mude "testado: nao" para "testado: sim" e preencha
+#  firmware e nota. O bot posta "Testado pelo Caio" no grupo.
+#
+#  Campos:
+#    nome       -> nome que aparece no aviso (obrigatório)
+#    repo       -> dono/repositorio do GitHub (ex.: fgsfdsfgs/perfect_dark)
+#                  deixe vazio se o port não estiver no GitHub
+#    link       -> link manual (usado quando não tem repo, ou para trocar
+#                  o link da release por outro, ex.: seu tutorial)
+#    plataforma -> console original (N64, PC, PS1...)
+#    testado    -> sim / nao
+#    firmware   -> firmware em que você testou (ex.: 20.1.0)
+#    console    -> onde testou (ex.: Switch V1, Lite, OLED, Switch 2)
+#    nota       -> sua opinião curta (ex.: "Roda liso, precisa da ROM .z64")
+#    video      -> link do seu vídeo/Short sobre o port
+#    ativo      -> sim / nao  (nao = para de monitorar sem apagar)
+#
+#  Os dois ports abaixo são EXEMPLOS para o bot começar funcionando.
+#  Confira se são ports que você quer no grupo antes de ligar.
+# =====================================================================
+
+ports:
+  - nome: Perfect Dark
+    repo: fgsfdsfgs/perfect_dark
+    link:
+    plataforma: N64
+    testado: nao
+    firmware:
+    console:
+    nota:
+    video:
+    ativo: sim
+
+  - nome: DevilutionX (Diablo)
+    repo: diasurgical/devilutionX
+    link:
+    plataforma: PC
+    testado: nao
+    firmware:
+    console:
+    nota:
+    video:
+    ativo: sim
