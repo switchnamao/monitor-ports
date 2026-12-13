@@ -9,6 +9,11 @@
       "nome": "DevilutionX (Diablo)",
       "assinatura": "1.5.5|2026-08-15T23:41:45Z",
       "testado": false
+    },
+    "itsv1eds/watchdogs-nx": {
+      "nome": "Watch Dogs",
+      "assinatura": "|2026-12-13T14:28:04Z",
+      "testado": false
     }
   }
 }
