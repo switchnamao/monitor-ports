@@ -63,5 +63,5 @@ ports:
     console:
     nota:
     video:
-    capa:
+    capa: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNGg8NDoVf_ipaH2WmVtCpdVqAzMKe6Wq4HWpGe6o5Zg&s=10
     ativo: sim
