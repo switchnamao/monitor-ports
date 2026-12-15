@@ -90,5 +90,17 @@ ports:
     video:
     capa: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJk-icuWT9o4EDKqiMOFTtH1uWUsWGe7t5xX-bW2detA&s=10
     ativo: sim
+    
+  - nome: "GTA V (gtav-nx)"
+    repo: LoLrD/gtav-nx
+    link:
+    plataforma: Xbox 360
+    testado: nao
+    firmware:
+    console:
+    nota:
+    video: https://youtu.be/q7du8oQqrqU
+    capa: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVx0ipBYpvFEux2DgpA5xAnHFLWphSrwsYVAtUZnMbdQ&s=10
+    ativo: sim
 
  
